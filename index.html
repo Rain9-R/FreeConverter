@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FreeConverter - Procesamiento 100% Privado</title>
+    <link rel="stylesheet" href="styles.css">
+
+    <!-- Generación de QR -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+</head>
+<body>
+    <!-- ================================
+         ENCABEZADO
+         ================================ -->
+    <header class="header">
+        <div class="header-content">
+            <div class="header-text">
+                <h1 class="header-title">FreeConverter</h1>
+                <p class="header-subtitle">
+                    Herramientas rápidas y privadas para imágenes, audio, texto y más. Todo se procesa localmente en tu navegador.
+                </p>
+            </div>
+            <div class="header-icon">
+                <svg width="48" height="48" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <rect width="48" height="48" rx="8" fill="url(#gradient)"/>
+                    <path d="M24 12V36M12 24H36" stroke="white" stroke-width="3" stroke-linecap="round"/>
+                    <defs>
+                        <linearGradient id="gradient" x1="0" y1="0" x2="48" y2="48">
+                            <stop offset="0%" style="stop-color:#00d9ff;stop-opacity:1" />
+                            <stop offset="100%" style="stop-color:#7c3aed;stop-opacity:1" />
+                        </linearGradient>
+                    </defs>
+                </svg>
+            </div>
+        </div>
+    </header>
+
+    <!-- ================================
+         CONTENEDOR PRINCIPAL
+         ================================ -->
+    <main class="container">
+        <!-- Tabs Navigation -->
+        <nav class="tabs-navigation">
+            <button class="tab-btn tab-btn--active" data-tab="image-converter">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                    <rect x="3" y="3" width="18" height="18" rx="2"/>
+                    <circle cx="8.5" cy="8.5" r="1.5"/>
+                    <path d="m21 15-5-5L5 21"/>
+                </svg>
+                Editor e Imágenes
+            </button>
+            <button class="tab-btn" data-tab="qr-generator">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                    <rect x="3" y="3" width="18" height="18" rx="2"/>
+                    <path d="M7 7h2v2H7zm10 0h2v2h-2zM7 17h2v2H7zm10 0h2v2h-2zM12 7h2v2h-2zm0 10h2v2h-2zm0-5h2v2h-2zm-5 0h2v2H7zm10 0h2v2h-2z"/>
+                </svg>
+                Generador QR
+            </button>
+            <button class="tab-btn" data-tab="password-generator">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                    <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+                    <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+                </svg>
+                Contraseñas
+            </button>
+            <button class="tab-btn" data-tab="spell-checker">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                    <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
+                    <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>
+                </svg>
+                Corrector Ortográfico
+            </button>
+            <button class="tab-btn" data-tab="json-formatter">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                    <path d="M16 18l6-6-6-6"></path>
+                    <path d="M8 6l-6 6 6 6"></path>
+                </svg>
+                JSON
+            </button>
+        </nav>
+
+        <!-- ================================
+             SECCIÓN 1: CONVERTIDOR DE IMÁGENES
+             ================================ -->
+        <section class="tab-content tab-content--active" id="image-converter">
+            <div class="card">
+                <h2 class="card-title">Editor e Imágenes</h2>
+                <p class="card-description">
+                    Edita, redimensiona y extrae la paleta de colores de tus imágenes localmente.
+                </p>
+                <div class="drop-zone" id="imageDropZone">
+                    <div id="imageDropZoneContent">
+                        <svg class="drop-zone-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                            <polyline points="17 8 12 3 7 8"></polyline>
+                            <line x1="12" y1="3" x2="12" y2="15"></line>
+                        </svg>
+                        <p class="drop-zone-title">Arrastra tu imagen aquí</p>
+                        <p class="drop-zone-subtitle">PNG, JPG, JPEG, WebP, GIF (máx. 50MB)</p>
+                        <button class="drop-zone-btn">Seleccionar Archivo</button>
+                    </div>
+                    <div id="imageDropZoneLoading" class="drop-zone-loading" style="display: none;">
+                        <div class="spinner"></div>
+                        <p class="loading-text">Procesando imagen localmente...</p>
+                    </div>
+                    <input type="file" id="imageInput" class="drop-zone-input" accept="image/png,image/jpeg,image/webp,image/gif" hidden>
+                </div>
+                <div class="preview-section" id="imagePreviewSection" style="display: none;">
+                    <div class="preview-container">
+                        <div class="preview-item">
+                            <p class="preview-label">Original</p>
+                            <img id="originalImage" class="preview-image" alt="Original">
+                            <p class="preview-info" id="originalInfo"></p>
+                        </div>
+                        <div class="preview-item">
+                            <p class="preview-label">Conversión</p>
+                            <canvas id="convertedCanvas" class="preview-image"></canvas>
+                            <p class="preview-info" id="convertedInfo"></p>
+                        </div>
+                    </div>
+                    <!-- Nueva sección de paleta de colores -->
+                    <div id="colorPalette" class="color-palette"></div>
+
+                    <div class="controls-section">
+                        <div class="format-control">
+                            <label class="control-label">Formato de salida:</label>
+                            <div class="format-selector" id="imageFormatSelector">
+                                <button class="format-btn format-btn--active" data-format="image/webp">WebP</button>
+                                <button class="format-btn" data-format="image/jpeg">JPEG</button>
+                                <button class="format-btn" data-format="image/png">PNG</button>
+                            </div>
+                        </div>
+                        <div class="size-control">
+                            <label class="control-label">Dimensiones (píxeles):</label>
+                            <div class="size-input-group">
+                                <div class="size-input-wrapper">
+                                    <span class="size-input-hint">Ancho</span>
+                                    <input type="number" id="widthInput" class="size-input" placeholder="Ancho">
+                                </div>
+                                <span class="size-separator">×</span>
+                                <div class="size-input-wrapper">
+                                    <span class="size-input-hint">Alto</span>
+                                    <input type="number" id="heightInput" class="size-input" placeholder="Alto">
+                                </div>
+                            </div>
+                            <label class="aspect-ratio-label">
+                                <input type="checkbox" id="maintainAspectRatio" checked>
+                                Mantener relación de aspecto
+                            </label>
+                        </div>
+                        <div class="action-buttons">
+                            <button class="btn btn--primary" id="downloadImageBtn">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                                    <polyline points="7 10 12 15 17 10"></polyline>
+                                    <line x1="12" y1="15" x2="12" y2="3"></line>
+                                </svg>
+                                Descargar en WebP
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================================
+             SECCIÓN 2: EXTRACTOR DE AUDIO (Reubicada)
+             ================================ -->
+        <section class="tab-content" id="audio-extractor">
+            <div class="card">
+                <h2 class="card-title">Extractor de Audio</h2>
+                <p class="card-description">
+                    Sube un video para extraer su pista de audio en alta fidelidad (WAV).
+                </p>
+                <div class="drop-zone" id="videoDropZone">
+                    <svg class="drop-zone-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <polygon points="23 7 16 12 23 17 23 7"></polygon>
+                        <rect x="1" y="5" width="15" height="14" rx="2" ry="2"></rect>
+                    </svg>
+                    <p class="drop-zone-title">Arrastra tu video aquí</p>
+                    <p class="drop-zone-subtitle">MP4, WebM, MOV, AVI (máx. 500MB)</p>
+                    <button class="drop-zone-btn">Seleccionar Video</button>
+                    <input type="file" id="videoInput" class="drop-zone-input" accept="video/*" hidden>
+                </div>
+                <div class="preview-section" id="videoPreviewSection" style="display: none;">
+                    <div class="video-preview-container">
+                        <video id="videoPreview" class="video-preview" controls></video>
+                        <div class="video-info" id="videoInfo"></div>
+                    </div>
+                    <div class="controls-section">
+                        <div class="processing-status" id="processingStatus" style="display: none;">
+                            <div class="spinner"></div>
+                            <p id="processingMessage">Extrayendo audio del video...</p>
+                            <div class="progress-bar">
+                                <div class="progress-fill" id="progressFill"></div>
+                            </div>
+                            <p class="progress-text" id="progressText">0%</p>
+                        </div>
+                        <div class="action-buttons">
+                            <button class="btn btn--primary" id="extractAudioBtn">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                                    <path d="M9 18v3H5v-2m14 0v2h-4v-3M12 2v16m0 0a2 2 0 1 0 0 4 2 2 0 0 0 0-4z"/>
+                                </svg>
+                                Extraer Audio
+                            </button>
+                        </div>
+                    </div>
+                    <div class="integration-info" id="integrationInfo">
+                        <div class="info-box">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                                <circle cx="12" cy="12" r="10"></circle>
+                                <line x1="12" y1="16" x2="12" y2="12"></line>
+                                <line x1="12" y1="8" x2="12.01" y2="8"></line>
+                            </svg>
+                            <div>
+                                <p class="info-title">Sobre los formatos de audio</p>
+                                <p class="info-text">
+                                    El audio se extrae en formato WAV sin pérdida de calidad para asegurar compatibilidad total en este navegador.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================================
+             SECCIÓN 3: GENERADOR DE QR (Reubicada)
+             ================================ -->
+        <section class="tab-content" id="qr-generator">
+            <div class="card">
+                <h2 class="card-title">Generador de Código QR</h2>
+                <p class="card-description">
+                    Introduce una URL o cualquier texto para generar un código QR instantáneamente.
+                </p>
+                <div class="url-input-section">
+                    <label for="qrInput" class="control-label">Texto o Enlace:</label>
+                    <div class="url-input-group">
+                        <input type="text" id="qrInput" class="url-input-field" placeholder="https://tusitio.com" autocomplete="off">
+                        <button class="btn btn--primary" id="generateQrBtn">Generar QR</button>
+                    </div>
+                </div>
+                <div id="qrResultSection" class="preview-section" style="display: none; text-align: center;">
+                    <div id="qrcode" style="display: inline-block; padding: 20px; background: white; border-radius: 12px; margin-bottom: 20px; border: 1px solid var(--border-color);"></div>
+                    <div class="action-buttons" style="justify-content: center;">
+                        <button class="btn btn--primary" id="downloadQrBtn">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                                <polyline points="7 10 12 15 17 10"></polyline>
+                            </svg>
+                            Descargar imagen QR
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================================
+             SECCIÓN 4: GENERADOR DE CONTRASEÑAS
+             ================================ -->
+        <section class="tab-content" id="password-generator">
+            <div class="card">
+                <h2 class="card-title">Generador de Contraseñas Seguras</h2>
+                <p class="card-description">
+                    Genera contraseñas robustas y verifica su seguridad al instante.
+                </p>
+                <div class="controls-section">
+                    <div class="password-output-group">
+                        <input type="text" id="passwordOutput" class="url-input-field" readonly placeholder="Tu contraseña segura aparecerá aquí">
+                        <button class="btn btn--secondary" id="copyPasswordBtn">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                                <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                                <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+                            </svg>
+                            Copiar
+                        </button>
+                    </div>
+                    <div class="password-strength-bar">
+                        <div id="strengthFill" class="strength-fill"></div>
+                        <span id="strengthText" class="strength-text">Débil</span>
+                    </div>
+
+                    <div class="control-group">
+                        <label for="passwordLength" class="control-label">Longitud: <span id="lengthValue">12</span></label>
+                        <input type="range" id="passwordLength" class="slider" min="6" max="32" value="12">
+                    </div>
+
+                    <div class="checkbox-group">
+                        <label class="checkbox-label">
+                            <input type="checkbox" id="includeUppercase" checked>
+                            Mayúsculas (A-Z)
+                        </label>
+                        <label class="checkbox-label">
+                            <input type="checkbox" id="includeNumbers" checked>
+                            Números (0-9)
+                        </label>
+                        <label class="checkbox-label">
+                            <input type="checkbox" id="includeSymbols" checked>
+                            Símbolos (!@#$%)
+                        </label>
+                    </div>
+
+                    <div class="action-buttons">
+                        <button class="btn btn--primary" id="generatePasswordBtn">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                                <path d="M4 4v5h.582m15.356 2A8.001 8.001 0 0 0 4 12c0 2.906 1.857 5.347 4.433 6.324m-1.022-1.324L4 20.999M20 20v-5h-.581m0 0a8.003 8.003 0 0 0 1.921-12.14M18.343 5.657 22 2"></path>
+                            </svg>
+                            Generar Contraseña
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================================
+             SECCIÓN 5: CORRECTOR ORTOGRÁFICO
+             ================================ -->
+        <section class="tab-content" id="spell-checker">
+            <div class="card">
+                <h2 class="card-title">Corrector Ortográfico</h2>
+                <p class="card-description">
+                    Analiza y corrige errores ortográficos y gramaticales en español al instante.
+                </p>
+                <div class="controls-section">
+                    <div class="control-group">
+                        <label for="spellInput" class="control-label">Texto original:</label>
+                        <textarea id="spellInput" class="textarea-field" rows="6" placeholder="Escribe o pega el texto que deseas revisar..."></textarea>
+                    </div>
+
+                    <button class="btn btn--primary" id="checkSpellBtn">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                            <polyline points="20 6 9 17 4 12"></polyline>
+                        </svg>
+                        <span>Corregir Ortografía</span>
+                    </button>
+
+                    <div class="control-group" id="resultContainer" style="margin-top: var(--spacing-lg);">
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: var(--spacing-xs);">
+                            <label class="control-label">Texto Corregido:</label>
+                            <button class="btn btn--secondary" id="copySpellBtn" style="padding: 4px 12px; font-size: 0.8rem; min-width: auto;">
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                                    <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                                    <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+                                </svg>
+                                Copiar
+                            </button>
+                        </div>
+                        <textarea id="spellOutput" class="textarea-field" rows="6" readonly placeholder="El texto corregido aparecerá aquí..."></textarea>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================================
+             SECCIÓN 6: FORMATEADOR JSON
+             ================================ -->
+        <section class="tab-content" id="json-formatter">
+            <div class="card">
+                <h2 class="card-title">Formateador e Inspector JSON</h2>
+                <p class="card-description">
+                    Pega tu JSON desordenado para formatearlo y validarlo al instante.
+                </p>
+                <div class="controls-section">
+                    <div class="control-group">
+                        <label for="jsonInput" class="control-label">JSON de entrada:</label>
+                        <textarea id="jsonInput" class="textarea-field" rows="10" placeholder='Pega tu JSON aquí, por ejemplo: {"nombre":"Juan","edad":30}'></textarea>
+                    </div>
+                    <div class="action-buttons">
+                        <button class="btn btn--primary" id="formatJsonBtn">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                                <path d="M16 18l6-6-6-6"></path>
+                                <path d="M8 6l-6 6 6 6"></path>
+                            </svg>
+                            Dar Formato
+                        </button>
+                    </div>
+                    <div class="control-group">
+                        <label for="jsonOutput" class="control-label">JSON Formateado / Errores:</label>
+                        <textarea id="jsonOutput" class="textarea-field" rows="10" readonly placeholder="El JSON formateado o los errores aparecerán aquí..."></textarea>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <div class="toast-container" id="toastContainer"></div>
+    <script src="script.js"></script>
+</body>
+</html>
